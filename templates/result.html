@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Career Prediction Result</title>
+
+    <!-- TailwindCSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        /* Typing effect */
+        .typing {
+            border-right: 3px solid white;
+            white-space: nowrap;
+            overflow: hidden;
+            width: 0;
+            animation: typing 3s steps(40, end) forwards, blink .6s infinite;
+        }
+        @keyframes typing {
+            from { width: 0; }
+            to { width: 100%; }
+        }
+        @keyframes blink {
+            50% { border-color: transparent; }
+        }
+    </style>
+</head>
+
+<body class="min-h-screen bg-gray-900 text-white flex flex-col items-center p-6 transition-all duration-500">
+
+    <!-- Toggle Button -->
+    <button id="modeToggle" class="px-4 py-2 mb-6 bg-gray-700 rounded-xl shadow-lg hover:bg-gray-600 transition">
+        🌙 Dark Mode
+    </button>
+
+    <!-- Result Card -->
+    <div class="max-w-2xl w-full bg-gray-800/40 backdrop-blur-xl rounded-2xl p-8 shadow-xl border border-white/10">
+
+        <h1 class="text-3xl font-bold mb-4 text-center">🎯 Your AI Career Prediction</h1>
+
+        {% if predicted %}
+        <p id="typingText" class="typing text-xl font-semibold text-cyan-300">
+            AI Predicted Career : {{ predicted }}
+        </p>
+
+        <div class="mt-6">
+            <h2 class="text-xl font-bold mb-2">🧠 Why this Career?</h2>
+            <p class="text-gray-300 leading-relaxed">
+                Based on your skill scores, interests, and responses, our AI model has determined that
+                <strong class="text-cyan-400">{{ predicted }}</strong> matches your strengths, future scope, and personality traits.
+                This field offers excellent opportunities and aligns well with your potential growth.
+            </p>
+        </div>
+        {% endif %}
+
+        <!-- Skill Chart -->
+        <div class="mt-8">
+            <h2 class="text-xl font-bold mb-2">📊 Skill Analysis</h2>
+            <canvas id="skillChart"></canvas>
+        </div>
+
+        <!-- Voice Output Button -->
+        <button onclick="speakCareer()"
+                class="mt-6 w-full bg-cyan-600 hover:bg-cyan-500 py-3 rounded-xl font-semibold">
+            🔊 Speak Predicted Career
+        </button>
+
+        <a href="/" class="mt-4 block text-center underline text-gray-300 hover:text-white">🔙 Predict Again</a>
+    </div>
+
+<script>
+    // Dark/Light Mode Toggle
+    const toggleBtn = document.getElementById("modeToggle");
+    toggleBtn.addEventListener("click", () => {
+        document.body.classList.toggle("bg-white");
+        document.body.classList.toggle("text-black");
+
+        toggleBtn.innerHTML =
+            document.body.classList.contains("bg-white")
+            ? "☀ Light Mode"
+            : "🌙 Dark Mode";
+    });
+
+    // Voice Output
+    function speakCareer() {
+        const text = "Your predicted career is {{ predicted }}";
+        const speech = new SpeechSynthesisUtterance(text);
+        speech.rate = 1;
+        speech.pitch = 1;
+        speech.lang = "en-US";
+        speechSynthesis.speak(speech);
+    }
+
+    // Skill Chart (example dummy data)
+    const skillData = {
+        labels: ["Math", "Logic", "Coding", "Creativity", "Communication"],
+        datasets: [{
+            label: "Your Skills",
+            data: [85, 75, 90, 70, 80],
+            borderWidth: 2
+        }]
+    };
+
+    new Chart(document.getElementById("skillChart"), {
+        type: "radar",
+        data: skillData
+    });
+</script>
+
+</body>
+</html>
